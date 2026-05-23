@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>轻量饮食记录</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <div class="app-header">
+        <section class="app-intro">
+          <div class="app-name">轻量饮食记录</div>
+          <p id="encourageText" class="encourage-text">每一次记录，都是向更好的自己迈进。</p>
+        </section>
+        <div class="app-header-actions">
+          <button id="profileBtn" class="primary-btn" type="button">个人参数</button>
+          <button id="stageReportBtn" class="primary-btn" type="button">生成阶段性报告</button>
+        </div>
+      </div>
+      <header class="topbar">
+        <button id="prevMonthBtn" class="ghost-btn" type="button">上月</button>
+        <h1 id="monthTitle">-</h1>
+        <button id="nextMonthBtn" class="ghost-btn" type="button">下月</button>
+      </header>
+
+      <section class="calendar-wrap">
+        <div class="weekday-row">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+      </section>
+
+      <section class="actions">
+        <button id="aiConfigBtn" class="ghost-btn" type="button">配置通义 API Key</button>
+      </section>
+
+      <section class="drawer">
+        <div class="drawer-head">
+          <div class="date-title-row">
+            <h2 id="selectedDateTitle">请选择日期</h2>
+            <span id="trendAdvice" class="trend-advice" hidden></span>
+          </div>
+          <div id="nutritionProgress" class="nutrition-progress"></div>
+        </div>
+
+        <div class="meal-entry">
+          <label>
+            餐次
+            <select id="mealTypeSelect">
+              <option value="breakfast">早餐</option>
+              <option value="morningSnack">早加餐</option>
+              <option value="lunch">午餐</option>
+              <option value="noonSnack">午加餐</option>
+              <option value="dinner">晚餐</option>
+              <option value="eveningSnack">晚加餐</option>
+            </select>
+          </label>
+          <div class="meal-text-image-slot">
+            <textarea id="mealTextInput" class="meal-text-input" rows="2" placeholder="可只写文字；若上传图片，也可在此补充说明（如：荞麦面、约200g）以提高识别准确度"></textarea>
+            <div id="mealImagePreviewWrap" class="meal-text-inbox-thumb" hidden>
+              <img id="mealImagePreview" alt="" />
+            </div>
+          </div>
+          <div class="upload-row">
+            <label class="file-label">上传图片<input id="mealImageInput" type="file" accept="image/*" /></label>
+            <button id="mealDeleteBtn" class="danger-btn" type="button">删除图片</button>
+          </div>
+          <div class="meal-form-actions">
+            <button id="mealSaveBtn" class="primary-btn" type="button">保存记录</button>
+          </div>
+        </div>
+
+        <div class="meal-entry">
+          <label>运动项目<input id="exerciseNameInput" type="text" placeholder="如：慢跑、骑行、跳绳" /></label>
+          <label>消耗热量(kcal)<input id="exerciseKcalInput" type="number" min="1" step="1" placeholder="如：300" /></label>
+          <button id="exerciseSaveBtn" class="primary-btn" type="button">添加运动消耗</button>
+          <div id="exerciseList" class="hint">今日暂未添加运动。</div>
+        </div>
+
+        <p class="hint">热量为 AI 估算值，仅供参考。</p>
+        <p id="aiStatus" class="hint">AI 状态：未配置，使用本地估算。</p>
+
+        <div id="recordsContainer" class="records"></div>
+      </section>
+    </main>
+
+    <dialog id="profileDialog">
+      <form id="profileForm" method="dialog" class="profile-form">
+        <h3>个人参数</h3>
+        <label>身高(cm)<input name="heightCm" type="number" min="80" max="260" required /></label>
+        <label>体重(kg)<input name="weightKg" type="number" min="20" max="300" step="0.1" required /></label>
+        <label>年龄<input name="age" type="number" min="10" max="120" required /></label>
+        <label>
+          性别
+          <select name="sex" required>
+            <option value="male">男</option>
+            <option value="female">女</option>
+          </select>
+        </label>
+        <label>
+          基础代谢 (BMR, kcal/天)
+          <input name="bmrKcal" type="number" min="800" max="6000" step="1" required />
+        </label>
+        <label>碳水系数(g/kg)<input name="carbFactor" type="number" min="0.1" max="10" step="0.1" required /></label>
+        <label>蛋白系数(g/kg)<input name="proteinFactor" type="number" min="0.1" max="10" step="0.1" required /></label>
+        <label>脂肪系数(g/kg)<input name="fatFactor" type="number" min="0.1" max="10" step="0.1" required /></label>
+        <div class="dialog-actions">
+          <button type="button" id="cancelProfileBtn" class="ghost-btn">取消</button>
+          <button type="submit" class="primary-btn">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="aiDialog">
+      <form id="aiForm" method="dialog" class="profile-form">
+        <h3>通义千问 API 配置</h3>
+        <label>
+          API Key
+          <input name="apiKey" type="password" placeholder="sk-..." />
+        </label>
+        <small>仅保存在当前浏览器本地，请勿在公共设备保存。</small>
+        <div class="dialog-actions">
+          <button type="button" id="clearAiKeyBtn" class="ghost-btn">清空</button>
+          <button type="button" id="cancelAiBtn" class="ghost-btn">取消</button>
+          <button type="submit" class="primary-btn">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="saveSuccessDialog" class="save-success-dialog">
+      <div class="save-success-content">
+        <h3>保存完成</h3>
+        <p id="saveSuccessMessage" class="save-success-message">饮食记录已保存。</p>
+        <p id="saveSuccessStreak" class="save-success-streak"></p>
+        <div class="dialog-actions">
+          <button type="button" id="saveSuccessConfirmBtn" class="primary-btn">确认</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="reportTypeDialog">
+      <form id="reportTypeForm" method="dialog" class="profile-form">
+        <h3>生成阶段性报告</h3>
+        <label>
+          报告类型
+          <select name="reportType" required>
+            <option value="daily">日报</option>
+            <option value="weekly">周报</option>
+            <option value="monthly">月报</option>
+          </select>
+        </label>
+        <div class="dialog-actions">
+          <button type="button" id="cancelReportTypeBtn" class="ghost-btn">取消</button>
+          <button type="submit" class="primary-btn">生成</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
